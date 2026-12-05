@@ -46,3 +46,15 @@ predictions = sigmoid(output_raw)
 print("Predicted vs Expected:")
 for pred, target in zip(predictions, Y):
     print(f"Predicted: {pred[0]:.4f}  |  Expected: {target[0]}")
+
+# Loss function (Mean Squared Error)
+def compute_loss(predictions, targets):
+    return np.mean((predictions - targets) ** 2)
+
+# Test with all guesses = 0.5 (expected result: 0.25)
+test_preds = np.full((4, 1), 0.5)
+print(f"Test loss (all 0.5s): {compute_loss(test_preds, Y):.4f}")
+
+# Current untrained network loss
+loss = compute_loss(predictions, Y)
+print(f"Initial network loss: {loss:.4f}")
