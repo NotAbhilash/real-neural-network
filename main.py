@@ -23,3 +23,26 @@ print("Shape:", X.shape)
 print("\nExpected Outputs (Y):")
 print(Y)
 print("Shape:", Y.shape)
+
+# 1. Random weights and biases
+rng = np.random.default_rng(42)
+weights_hidden = rng.standard_normal((2, 4))
+bias_hidden = rng.standard_normal((1, 4))
+
+weights_output = rng.standard_normal((4, 1))
+bias_output = rng.standard_normal((1, 1))
+
+# 2. Sigmoid activation function
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+# 3. Forward pass through both layers
+hidden_raw = (X @ weights_hidden) + bias_hidden
+hidden_out = sigmoid(hidden_raw)
+
+output_raw = (hidden_out @ weights_output) + bias_output
+predictions = sigmoid(output_raw)
+
+print("Predicted vs Expected:")
+for pred, target in zip(predictions, Y):
+    print(f"Predicted: {pred[0]:.4f}  |  Expected: {target[0]}")
