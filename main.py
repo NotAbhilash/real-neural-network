@@ -58,3 +58,16 @@ print(f"Test loss (all 0.5s): {compute_loss(test_preds, Y):.4f}")
 # Current untrained network loss
 loss = compute_loss(predictions, Y)
 print(f"Initial network loss: {loss:.4f}")
+
+# Sigmoid derivative (slope), taking sigmoid output 's'
+def sigmoid_derivative(s):
+    return s * (1 - s)
+
+# Test 1: Middle of the curve (0.5 * (1 - 0.5) = 0.25)
+print(f"Slope at 0.5: {sigmoid_derivative(0.5):.4f}")
+
+# Test 2: Near the flat top of the curve (0.9 * (1 - 0.9) = 0.09)
+print(f"Slope at 0.9: {sigmoid_derivative(0.9):.4f}")
+
+# Optional boundary check: Completely flat ends (0.0 -> 0.0, 1.0 -> 0.0)
+print(f"Slope at 1.0: {sigmoid_derivative(1.0):.4f}")
