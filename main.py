@@ -101,3 +101,50 @@ pred_b_nudged = sigmoid((hidden_out @ weights_output) + b_out_nudged)
 nudge_grad_b = (compute_loss(pred_b_nudged, Y) - loss) / epsilon
 
 print(f"bias_output[0,0]    -> Formula: {d_bias_output[0, 0]:.8f} | Nudge: {nudge_grad_b:.8f}")
+
+# --- Sub-step 4: Hidden layer adjustments ---
+d_hidden_out = d_output_raw @ weights_output.T
+d_hidden_raw = d_hidden_out * sigmoid_derivative(hidden_out)
+
+d_weights_hidden = X.T @ d_hidden_raw
+d_bias_hidden = np.sum(d_hidden_raw, axis=0, keepdims=True)
+
+print("d_weights_hidden shape:", d_weights_hidden.shape)
+print("d_bias_hidden shape:", d_bias_hidden.shape)
+
+# Tiny-nudge numerical check across EVERY weight and bias in the hidden layer
+eps = 1e-6
+
+# 1. Check all 8 weights in weights_hidden (2x4)
+max_diff_w = 0.0
+for i in range(weights_hidden.shape[0]):
+    for j in range(weights_hidden.shape[1]):
+        w_nudged = weights_hidden.copy()
+        w_nudged[i, j] += eps
+
+        h_out = sigmoid((X @ w_nudged) + bias_hidden)
+        preds = sigmoid((h_out @ weights_output) + bias_output)
+        nudged_loss = compute_loss(preds, Y)
+
+        num_grad = (nudged_loss - loss) / eps
+        diff = abs(d_weights_hidden[i, j] - num_grad)
+        if diff > max_diff_w:
+            max_diff_w = diff
+
+# 2. Check all 4 biases in bias_hidden (1x4)
+max_diff_b = 0.0
+for j in range(bias_hidden.shape[1]):
+    b_nudged = bias_hidden.copy()
+    b_nudged[0, j] += eps
+
+    h_out = sigmoid((X @ weights_hidden) + b_nudged)
+    preds = sigmoid((h_out @ weights_output) + bias_output)
+    nudged_loss = compute_loss(preds, Y)
+
+    num_grad = (nudged_loss - loss) / eps
+    diff = abs(d_bias_hidden[0, j] - num_grad)
+    if diff > max_diff_b:
+        max_diff_b = diff
+
+print(f"Max difference (weights_hidden): {max_diff_w:.12f}")
+print(f"Max difference (bias_hidden):    {max_diff_b:.12f}")
