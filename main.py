@@ -66,6 +66,9 @@ def check_gradients(w_hidden, b_hidden, w_output, b_output, eps=1e-6):
             max_diff = max(max_diff, abs(d_w_hid[i, j] - num_grad))
     print(f"Gradient check passed (max hidden weight diff: {max_diff:.12f})\n")
 
+    # Optional: verify gradients once before training begins
+check_gradients(weights_hidden, bias_hidden, weights_output, bias_output)
+
 # --- Training Loop ---
 learning_rate = 0.1
 epochs = 10000
