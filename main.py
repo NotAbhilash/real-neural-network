@@ -71,3 +71,33 @@ print(f"Slope at 0.9: {sigmoid_derivative(0.9):.4f}")
 
 # Optional boundary check: Completely flat ends (0.0 -> 0.0, 1.0 -> 0.0)
 print(f"Slope at 1.0: {sigmoid_derivative(1.0):.4f}")
+
+# --- Sub-step 3: Output layer adjustments ---
+N = Y.shape[0]
+d_loss_pred = (2/N)*(predictions - Y)
+d_output_raw = d_loss_pred * sigmoid_derivative(predictions)
+
+d_weights_output = hidden_out.T @ d_output_raw
+d_bias_output = np.sum(d_output_raw , axis = 0 , keepdims=True)
+
+print("d_weights_output shape:", d_weights_output.shape)
+print("d_bias_output shape:", d_bias_output.shape)
+
+# --- Tiny-nudge gradient check ---
+epsilon = 1e-6
+
+# 1. Nudge first weight in weights_output [0, 0]
+w_out_nudged = weights_output.copy()
+w_out_nudged[0, 0] += epsilon
+pred_w_nudged = sigmoid((hidden_out @ w_out_nudged) + bias_output)
+nudge_grad_w = (compute_loss(pred_w_nudged, Y) - loss) / epsilon
+
+print(f"weights_output[0,0] -> Formula: {d_weights_output[0, 0]:.8f} | Nudge: {nudge_grad_w:.8f}")
+
+# 2. Nudge bias_output [0, 0]
+b_out_nudged = bias_output.copy()
+b_out_nudged[0, 0] += epsilon
+pred_b_nudged = sigmoid((hidden_out @ weights_output) + b_out_nudged)
+nudge_grad_b = (compute_loss(pred_b_nudged, Y) - loss) / epsilon
+
+print(f"bias_output[0,0]    -> Formula: {d_bias_output[0, 0]:.8f} | Nudge: {nudge_grad_b:.8f}")
