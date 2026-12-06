@@ -148,3 +148,30 @@ for j in range(bias_hidden.shape[1]):
 
 print(f"Max difference (weights_hidden): {max_diff_w:.12f}")
 print(f"Max difference (bias_hidden):    {max_diff_b:.12f}")
+
+# --- Sub-step 5: Apply one gradient descent update ---
+def forward_pass(inputs, w_hidden, b_hidden, w_output, b_output):
+    h_raw = (inputs @ w_hidden) + b_hidden
+    h_out = sigmoid(h_raw)
+    out_raw = (h_out @ w_output) + b_output
+    preds = sigmoid(out_raw)
+    return h_out, preds
+
+learning_rate = 0.1
+
+# Step downhill (subtract learning_rate * gradient) for all 4 parameters
+weights_output -= learning_rate * d_weights_output
+bias_output -= learning_rate * d_bias_output
+weights_hidden -= learning_rate * d_weights_hidden
+bias_hidden -= learning_rate * d_bias_hidden
+
+# Re-run forward pass with updated parameters
+_, updated_predictions = forward_pass(X, weights_hidden, bias_hidden, weights_output, bias_output)
+updated_loss = compute_loss(updated_predictions, Y)
+
+print(f"\nLoss BEFORE update: {loss:.6f}")
+print(f"Loss AFTER update:  {updated_loss:.6f}")
+
+print("\nUpdated Predictions vs Expected:")
+for pred, target in zip(updated_predictions, Y):
+    print(f"Predicted: {pred[0]:.4f}  |  Expected: {target[0]}")
